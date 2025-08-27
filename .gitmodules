@@ -1,0 +1,3 @@
+[submodule "roadrunner/plugins/rr-redis-lock"]
+	path = roadrunner/plugins/rr-redis-lock
+	url = git@github.com:sicet7/rr-redis-lock.git

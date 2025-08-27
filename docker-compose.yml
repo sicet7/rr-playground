@@ -1,0 +1,42 @@
+services:
+    app:
+        build:
+            context: ./roadrunner
+            dockerfile: Dockerfile
+            args:
+                TAG: "dev"
+                APP_VERSION: "test"
+                BUILD_TIME: "test"
+            secrets:
+                - rt_token
+        ports:
+            - "80:5000"
+        environment:
+            REDIS_HOST: redis
+            REDIS_PORT: 6379
+            REDIS_USERNAME: ""
+            REDIS_PASSWORD: ""
+
+
+        restart: unless-stopped
+        volumes:
+            - ./test-app:/var/www/app
+        logging:
+            driver: "json-file"
+            options:
+                max-size: "30m"
+                max-file: "3"
+    redis:
+        image: redis:6.0-alpine
+        restart: unless-stopped
+        ports:
+            - "6379:6379"
+        logging:
+            driver: "json-file"
+            options:
+                max-size: "30m"
+                max-file: "3"
+
+secrets:
+    rt_token:
+        environment: RT_TOKEN

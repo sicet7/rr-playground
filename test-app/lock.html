@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RoadRunner Redis Lock Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        button {
+            padding: 10px 15px;
+            margin-right: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            background-color: #007bff;
+            color: #fff;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #result {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>RoadRunner Redis Lock Test</h2>
+    <label for="key">Enter Key:</label>
+    <input type="text" id="key" placeholder="e.g. resource-123" />
+
+    <div>
+        <button onclick="lockKey()">Lock</button>
+        <button onclick="checkLock()">Check Lock</button>
+    </div>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    const API_BASE = window.location.origin;
+
+    async function lockKey() {
+        const key = document.getElementById("key").value.trim();
+        if (!key) return showMessage("Please enter a key first.", true);
+
+        try {
+            const response = await fetch(`${API_BASE}/lock/${encodeURIComponent(key)}`, {
+                method: "POST"
+            });
+
+            if (!response.ok) {
+                throw new Error(`Server returned ${response.status}`);
+            }
+
+            const data = await response.json();
+            if (data.locked) {
+                showMessage(`Lock acquired for key "${key}".`, false);
+            } else {
+                showMessage(`Failed to acquire lock for key "${key}".`, true);
+            }
+        } catch (err) {
+            showMessage(`Error: ${err.message}`, true);
+        }
+    }
+
+    async function checkLock() {
+        const key = document.getElementById("key").value.trim();
+        if (!key) return showMessage("Please enter a key first.", true);
+
+        try {
+            const response = await fetch(`${API_BASE}/locked/${encodeURIComponent(key)}`);
+            if (!response.ok) {
+                throw new Error(`Server returned ${response.status}`);
+            }
+
+            const data = await response.json();
+            if (data.locked) {
+                showMessage(`Key "${key}" is currently locked.`, false);
+            } else {
+                showMessage(`Key "${key}" is NOT locked.`, true);
+            }
+        } catch (err) {
+            showMessage(`Error: ${err.message}`, true);
+        }
+    }
+
+    function showMessage(msg, isError) {
+        const result = document.getElementById("result");
+        result.textContent = msg;
+        result.className = isError ? "error" : "success";
+    }
+</script>
+</body>
+</html>

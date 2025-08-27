@@ -1,0 +1,32 @@
+version: '3'
+
+rpc:
+    listen: 'tcp://127.0.0.1:6001'
+
+server:
+    command: 'php app.php'
+    relay: pipes
+
+http:
+    address: '0.0.0.0:5000'
+    pool:
+        num_workers: 1
+        debug: true
+        supervisor:
+            max_worker_memory: 1024
+
+logs:
+    encoding: json
+    level: debug
+    output: stdout
+    mode: development
+
+# https://github.com/sicet7/rr-redis-lock Config
+redislock:
+    retry_interval: 100
+    client:
+        addrs:
+            - "${REDIS_HOST}:${REDIS_PORT}"
+        username: "${REDIS_USERNAME}"
+        password: "${REDIS_PASSWORD}"
+        db: "1"
